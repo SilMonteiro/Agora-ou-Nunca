@@ -13,7 +13,7 @@ Bate papo com as amigas, curte a vida e está sempre com o seus netos (isso me i
 
 Devora livros e tem bagagem de sobra pra contar histórias.
 
-Voĉe vai encontrar muitas coisas como relatos sinceros, levemente debochados e sem filtro sobre liberdade, amadurecimento, viagens e as dores e delícias do cotidiano, resenhas sobre livros, sem jargões acadêmicos, com o olhar crítico de quem entende (e muito) da arte de escrever.
+Você vai encontrar muitas coisas como relatos sinceros, levemente debochados e sem filtro sobre liberdade, amadurecimento, viagens e as dores e delícias do cotidiano, resenhas sobre livros, sem jargões acadêmicos, com o olhar crítico de quem entende (e muito) da arte de escrever.
 
 Nunca é tarde!
 
