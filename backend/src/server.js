@@ -2,6 +2,7 @@ import 'dotenv/config'
 import cors from 'cors'
 import express from 'express'
 import { authRouter } from './routes/auth.js'
+import { publicacoesRouter } from './routes/publicacoes.js'
 
 const app = express()
 const port = Number(process.env.PORT) || 3000
@@ -12,6 +13,7 @@ app.use(express.json())
 
 // Rotas
 app.use('/api/auth', authRouter)
+app.use('/api/publicacoes', publicacoesRouter)
 
 app.get('/api/health', (_request, response) => {
   response.json({
