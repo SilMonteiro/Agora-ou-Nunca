@@ -73,3 +73,68 @@ adminRouter.post('/publicacoes', async (request, response) => {
     return response.status(500).json({ error: 'Erro interno no servidor.' })
   }
 })
+
+// GET /api/admin/publicacoes: a lista "Meus textos", com rascunhos e publicados.
+// Os mexidos por último aparecem primeiro. Sem o texto completo, para ficar leve.
+adminRouter.get('/publicacoes', async (_request, response) => {
+  try {
+    const publicacoes = await prisma.publicacao.findMany({
+      orderBy: { atualizado_em: 'desc' },
+      select: {
+        id: true,
+        titulo: true,
+        slug: true,
+        tipo: true,
+        status: true,
+        publicado_em: true,
+        atualizado_em: true,
+      },
+    })
+
+    return response.json({ publicacoes })
+  } catch (error) {
+    console.error('[admin/listar]', error)
+    return response.status(500).json({ error: 'Erro interno no servidor.' })
+  }
+})
+
+// GET /api/admin/publicacoes/:id: abre um texto (rascunho ou publicado) para editar.
+adminRouter.get('/publicacoes/:id', async (request, response) => {
+  try {
+    const publicacao = await prisma.publicacao.findUnique({ where: { id: request.params.id } })
+
+    if (!publicacao) {
+      return response.status(404).json({ error: 'Texto não encontrado.' })
+    }
+
+    return response.json({ publicacao })
+  } catch (error) {
+    console.error('[admin/abrir]', error)
+    return response.status(500).json({ error: 'Erro interno no servidor.' })
+  }
+})
+
+// PUT /api/admin/publicacoes/:id: salva as alterações de um texto.
+// O endereço (slug) não muda, mesmo trocando o título: links já enviados continuam funcionando.
+// O status também não muda aqui: publicar e despublicar têm rotas próprias.
+adminRouter.put('/publicacoes/:id', async (request, response) => {
+  const { erro, dados } = validarPublicacao(request.body)
+  if (erro) {
+    return response.status(400).json({ error: erro })
+  }
+
+  try {
+    const publicacao = await prisma.publicacao.update({
+      where: { id: request.params.id },
+      data: dados, // só título, tipo, resumo e texto
+    })
+
+    return response.json({ publicacao })
+  } catch (error) {
+    if (error.code === 'P2025') { // o Prisma não achou o texto com esse id
+      return response.status(404).json({ error: 'Texto não encontrado.' })
+    }
+    console.error('[admin/editar]', error)
+    return response.status(500).json({ error: 'Erro interno no servidor.' })
+  }
+})
