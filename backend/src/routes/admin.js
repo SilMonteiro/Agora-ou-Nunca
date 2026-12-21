@@ -138,3 +138,64 @@ adminRouter.put('/publicacoes/:id', async (request, response) => {
     return response.status(500).json({ error: 'Erro interno no servidor.' })
   }
 })
+
+// POST /api/admin/publicacoes/:id/publicar: coloca o texto no site.
+// A data de publicação só é preenchida na primeira vez. Se ela tirar do site e publicar
+// de novo, o texto mantém a data original e não pula para o topo da lista.
+adminRouter.post('/publicacoes/:id/publicar', async (request, response) => {
+  try {
+    const atual = await prisma.publicacao.findUnique({ where: { id: request.params.id } })
+
+    if (!atual) {
+      return response.status(404).json({ error: 'Texto não encontrado.' })
+    }
+
+    const publicacao = await prisma.publicacao.update({
+      where: { id: atual.id },
+      data: {
+        status: 'publicado',
+        publicado_em: atual.publicado_em ?? new Date(),
+      },
+    })
+
+    return response.json({ publicacao })
+  } catch (error) {
+    console.error('[admin/publicar]', error)
+    return response.status(500).json({ error: 'Erro interno no servidor.' })
+  }
+})
+
+// POST /api/admin/publicacoes/:id/despublicar: tira o texto do site, sem apagar.
+// Ele volta a ser rascunho e continua no admin. A data original fica guardada.
+adminRouter.post('/publicacoes/:id/despublicar', async (request, response) => {
+  try {
+    const publicacao = await prisma.publicacao.update({
+      where: { id: request.params.id },
+      data: { status: 'rascunho' },
+    })
+
+    return response.json({ publicacao })
+  } catch (error) {
+    if (error.code === 'P2025') {
+      return response.status(404).json({ error: 'Texto não encontrado.' })
+    }
+    console.error('[admin/despublicar]', error)
+    return response.status(500).json({ error: 'Erro interno no servidor.' })
+  }
+})
+
+// DELETE /api/admin/publicacoes/:id: apaga o texto de vez. Não tem como desfazer
+// (só pelo backup); por isso a tela vai pedir confirmação antes (etapa 15).
+adminRouter.delete('/publicacoes/:id', async (request, response) => {
+  try {
+    await prisma.publicacao.delete({ where: { id: request.params.id } })
+
+    return response.json({ mensagem: 'Texto excluído.' })
+  } catch (error) {
+    if (error.code === 'P2025') {
+      return response.status(404).json({ error: 'Texto não encontrado.' })
+    }
+    console.error('[admin/excluir]', error)
+    return response.status(500).json({ error: 'Erro interno no servidor.' })
+  }
+})
